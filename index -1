@@ -1,0 +1,220 @@
+:: StoryTitle
+台灣文化學習冒險（強化版）
+
+:: StoryData
+{
+  "ifid": "B2345678-90AB-CDEF-2345-67890ABCDEFF",
+  "format": "SugarCube",
+  "format-version": "2.36.1",
+  "start": "Start"
+}
+
+:: Start
+<<set $energy = 100>>
+<<set $score = 0>>
+<<set $day = 1>>
+<<set $todayVocab = []>>
+<<set $allVocab = []>>
+
+你是一位來台灣的留學生，你的目標是透過生活學習中文，並累積 500 分畢業。
+
+[[開始第一天->DayStart]]
+
+:: DayStart
+<<set $energy = 100>>
+<<set $todayVocab = []>>
+
+第 $day 天開始
+
+體力：$energy  
+分數：$score  
+
+你要去哪裡？
+
+[[夜市->NightMarket_Entry]]
+[[廟宇->Temple_Entry]]
+[[回宿舍->Sleep]]
+
+:: NightMarket_Entry
+你走進夜市，人潮很擁擠。
+
+一位攤販老闆對你喊：
+
+「來看看！這是台灣很有名的小吃！」
+
+[[靠近攤位->NightMarket_Boba]]
+
+:: NightMarket_Boba
+老闆拿起一杯飲料：
+
+「這叫**珍珠奶茶**，甜甜的，很受歡迎。」
+
+<<if !$allVocab.includes("珍珠奶茶")>>
+<<set $todayVocab.push("珍珠奶茶")>>
+<<set $allVocab.push("珍珠奶茶")>>
+<</if>>
+
+你點了一杯喝下去。
+
+「味道很特別，有點甜。」
+
+[[繼續逛->NightMarket_Tofu]]
+
+:: NightMarket_Tofu
+另一個攤位傳來味道。
+
+老闆：「這是**臭豆腐**，外國人一開始都會嚇到。」
+
+<<if !$allVocab.includes("臭豆腐")>>
+<<set $todayVocab.push("臭豆腐")>>
+<<set $allVocab.push("臭豆腐")>>
+<</if>>
+
+你靠近一聞：「味道很強烈。」
+
+[[再往前走->NightMarket_SweetPotato]]
+
+:: NightMarket_SweetPotato
+一位學生說：
+
+「你一定要試試這個——**地瓜球**！」
+
+<<if !$allVocab.includes("地瓜球")>>
+<<set $todayVocab.push("地瓜球")>>
+<<set $allVocab.push("地瓜球")>>
+<</if>>
+
+你吃了一口：「外酥內軟。」
+
+[[結束夜市->CheckEnergy]]
+
+:: Temple_Entry
+你走進廟宇。
+
+香煙繚繞，一位阿姨說：
+
+「進來要先**拜神**喔。」
+
+<<if !$allVocab.includes("拜神")>>
+<<set $todayVocab.push("拜神")>>
+<<set $allVocab.push("拜神")>>
+<</if>>
+
+你看到人們在做動作。
+
+阿姨：「這是**燒香**。」
+
+<<if !$allVocab.includes("燒香")>>
+<<set $todayVocab.push("燒香")>>
+<<set $allVocab.push("燒香")>>
+<</if>>
+
+你看到桌上食物。
+
+阿姨：「那是**貢品**，給神明的。」
+
+<<if !$allVocab.includes("貢品")>>
+<<set $todayVocab.push("貢品")>>
+<<set $allVocab.push("貢品")>>
+<</if>>
+
+你問：「為什麼？」
+
+阿姨說：「希望得到**平安**。」
+
+<<if !$allVocab.includes("平安")>>
+<<set $todayVocab.push("平安")>>
+<<set $allVocab.push("平安")>>
+<</if>>
+
+[[離開廟宇->CheckEnergy]]
+
+:: CheckEnergy
+體力：$energy
+
+<<if $energy <= 0>>
+你太累了，需要休息
+[[回宿舍->Sleep]]
+<<else>>
+你想做什麼？
+
+[[繼續探索->DayStart]]
+[[回宿舍->Sleep]]
+<</if>>
+
+:: Sleep
+你回到宿舍準備睡覺。
+
+今天學到的單字：
+<<for _i to 0; _i < $todayVocab.length; _i++>>
+- <<= $todayVocab[_i]>>
+<</for>>
+
+準備測驗...
+
+<<set $quizPool = $todayVocab.slice(0)>>
+<<set $quizIndex = 0>>
+
+[[開始考試->Quiz]]
+
+:: Quiz
+<<if $quizIndex >= $quizPool.length>>
+測驗結束！
+
+你的分數：$score
+
+<<set $day += 1>>
+
+[[進入下一天->DayStart]]
+
+<<else>>
+
+<<set _word = $quizPool[$quizIndex]>>
+
+請選出「$_word」的意思：
+
+<<if _word == "珍珠奶茶">>
+[[一種甜飲料->Correct]]
+[[一種鞋子->Wrong]]
+<</if>>
+
+<<if _word == "臭豆腐">>
+[[一種發酵食物->Correct]]
+[[一種交通工具->Wrong]]
+<</if>>
+
+<<if _word == "地瓜球">>
+[[炸甜點->Correct]]
+[[一種動物->Wrong]]
+<</if>>
+
+<<if _word == "燒香">>
+[[宗教儀式->Correct]]
+[[運動->Wrong]]
+<</if>>
+
+<<if _word == "貢品">>
+[[供奉神明的食物->Correct]]
+[[垃圾->Wrong]]
+<</if>>
+
+<<if _word == "平安">>
+[[安全、沒有危險->Correct]]
+[[生氣->Wrong]]
+<</if>>
+
+<</if>>
+
+:: Correct
+答對了 +5 分
+<<set $score += 5>>
+<<set $quizIndex += 1>>
+
+[[下一題->Quiz]]
+
+:: Wrong
+答錯了 -2 分
+<<set $score -= 2>>
+<<set $quizIndex += 1>>
+
+[[下一題->Quiz]]

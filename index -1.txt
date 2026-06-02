@@ -1,0 +1,257 @@
+:: StoryData
+{
+  "ifid": "TWINE-TW-STUDENT-001",
+  "format": "SugarCube",
+  "format-version": "2.36.1",
+  "start": "Start"
+}
+
+:: StoryStylesheet
+
+body {
+    background: #111;
+    color: #eee;
+    font-family: "Noto Sans TC", sans-serif;
+}
+
+.dialog {
+    border: 2px solid #444;
+    padding: 15px;
+    margin: 10px 0;
+    background: rgba(0,0,0,0.7);
+    border-radius: 10px;
+    animation: fadeIn 0.5s ease-in;
+}
+
+.name {
+    font-weight: bold;
+    color: #6cf;
+}
+
+@keyframes fadeIn {
+    from {opacity: 0; transform: translateY(10px);}
+    to {opacity: 1; transform: translateY(0);}
+}
+
+a.link-internal {
+    display: inline-block;
+    margin: 5px;
+    padding: 8px 12px;
+    background: #333;
+    border-radius: 5px;
+    transition: 0.2s;
+}
+
+a.link-internal:hover {
+    background: #6cf;
+    color: #000;
+}
+
+:: Start
+
+<<set $energy = 10>>
+<<set $maxEnergy = 10>>
+<<set $score = 0>>
+<<set $day = 1>>
+
+<<set $todayVocab = []>>
+<<set $learnedVocab = []>>
+<<set $wrongWords = []>>
+
+<<set $quizPool = []>>
+<<set $quizIndex = 0>>
+
+<div class="dialog">
+<span class="name">旁白</span><br>
+你是一名剛來台灣的留學生。
+</div>
+
+[[開始旅程->DayStart]]
+
+:: DayStart
+
+<<if $score >= 500>>
+
+<div class="dialog">
+🎓 你成功畢業！<br>
+總分：$score
+</div>
+
+<<else>>
+
+<div class="dialog">
+第 $day 天<br>
+體力：$energy / $maxEnergy<br>
+分數：$score
+</div>
+
+你要去哪？
+
+[[夜市->NightMarket]]
+[[廟宇->Temple]]
+[[回宿舍->Dorm]]
+
+<</if>>
+
+:: NightMarket
+
+<<if $energy <= 0>>
+你太累了。
+[[回去->Dorm]]
+<<else>>
+
+<<set $energy -= 3>>
+
+<div class="dialog">
+<span class="name">老闆</span><br>
+來喔！珍珠奶茶！臭豆腐！
+</div>
+
+<div class="dialog">
+<span class="name">你</span><br>
+這些是什麼？
+</div>
+
+<div class="dialog">
+你學到了：
+<ul>
+<li>珍珠奶茶 (bubble tea)</li>
+<li>臭豆腐 (stinky tofu)</li>
+<li>地瓜球 (sweet potato balls)</li>
+</ul>
+</div>
+
+<<set _new = ["珍珠奶茶","臭豆腐","地瓜球"]>>
+
+<<for _w range _new>>
+    <<if !$learnedVocab.includes(_w)>>
+        <<set $learnedVocab.push(_w)>>
+        <<set $todayVocab.push(_w)>>
+    <</if>>
+<</for>>
+
+[[繼續->DayStart]]
+
+<</if>>
+
+:: Temple
+
+<<if $energy <= 0>>
+你太累了。
+[[回去->Dorm]]
+<<else>>
+
+<<set $energy -= 3>>
+
+<div class="dialog">
+<span class="name">阿嬤</span><br>
+來拜拜，保平安喔。
+</div>
+
+<div class="dialog">
+你觀察到：
+<ul>
+<li>燒香 (burn incense)</li>
+<li>貢品 (offering)</li>
+<li>平安 (safety)</li>
+</ul>
+</div>
+
+<<set _new = ["燒香","貢品","平安"]>>
+
+<<for _w range _new>>
+    <<if !$learnedVocab.includes(_w)>>
+        <<set $learnedVocab.push(_w)>>
+        <<set $todayVocab.push(_w)>>
+    <</if>>
+<</for>>
+
+[[返回->DayStart]]
+
+<</if>>
+
+:: Dorm
+
+<div class="dialog">
+今天學到的單字：
+<<for _w range $todayVocab>>
+<br>- <<= _w >>
+<</for>>
+</div>
+
+<<set $quizPool = $todayVocab.concat($wrongWords)>>
+<<set $quizIndex = 0>>
+
+[[開始測驗->Quiz]]
+
+:: Quiz
+
+<<if $quizIndex >= $quizPool.length>>
+
+<div class="dialog">
+測驗結束！<br>
+分數：$score
+</div>
+
+<<set $energy = $maxEnergy>>
+<<set $todayVocab = []>>
+<<set $wrongWords = []>>
+<<set $day += 1>>
+
+[[下一天->DayStart]]
+
+<<else>>
+
+<<set _word = $quizPool[$quizIndex]>>
+
+<<set _dict = {
+"珍珠奶茶": "甜的飲料",
+"臭豆腐": "氣味強烈的食物",
+"地瓜球": "油炸甜點",
+"燒香": "宗教儀式",
+"貢品": "供奉食物",
+"平安": "沒有危險"
+}>>
+
+<<set _correct = _dict[_word]>>
+<<set _wrong1 = "交通工具">>
+<<set _wrong2 = "動物">>
+
+<<set _options = [_correct, _wrong1, _wrong2].shuffle()>>
+
+<div class="dialog">
+「<<= _word >>」是什麼意思？
+</div>
+
+<<for _i to 0; _i < _options.length; _i++>>
+    <<if _options[_i] is _correct>>
+        [[<<= _options[_i]>>->Correct]]
+    <<else>>
+        [[<<= _options[_i]>>->Wrong]]
+    <</if>>
+<</for>>
+
+<</if>>
+
+:: Correct
+
+<div class="dialog">
+答對了！+5分
+</div>
+
+<<set $score += 5>>
+<<set $quizIndex += 1>>
+
+[[下一題->Quiz]]
+
+:: Wrong
+
+<div class="dialog">
+答錯了！-2分
+</div>
+
+<<set $score -= 2>>
+<<set $wrongWords.push($quizPool[$quizIndex])>>
+<<set $quizIndex += 1>>
+
+[[下一題->Quiz]]
